@@ -1,0 +1,34 @@
+GET http://localhost:3000/users/
+
+
+
+POST http://localhost:3000/users/register
+Content-Type: application/json
+
+ {
+"name": "pedro rogerio",
+"email": "aefafafaqfaw@gmail.com",
+"password": "cavalo12"
+}
+
+
+POST http://localhost:3000/users/login
+Content-Type: application/json
+
+ {
+"email": "aefafafaqfaw@gmail.com",
+"password": "cavalo12"
+}
+
+
+
+PUT http://localhost:3000/users/register
+Content-Type: application/json
+
+{
+"uuid": "8177610b-495a-420e-a4c8-95312b56ff89",
+"name": "carlos",
+"description": "gostaria de doar uma conta"
+
+
+}

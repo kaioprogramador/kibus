@@ -1,0 +1,24 @@
+{
+  "name": "kibus",
+  "version": "1.0.0",
+  "description": "",
+  "main": "server.ts",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "start": "node server.ts",
+    "dev": "node --watch --env-file=.env server.js",
+    "seed": "node --env-file=.env database/seedeer.js"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "module",
+  "dependencies": {
+    "@fastify/cors": "^11.4.3",
+    "@fastify/jwt": "^10.2.9",
+    "bcrypt": "^6.0.0",
+    "cors": "^2.8.6",
+    "fastify": "^5.12.8",
+    "postgres": "^4.1.1"
+  }
+}
