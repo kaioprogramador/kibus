@@ -11,7 +11,7 @@
                     password : { type: 'string', minLength:8 },
                     description : {type: 'string', maxLength: 255}
                 },
-                additionalProperties: false
+                additionalProperties: false 
             }
         }
 
@@ -26,6 +26,7 @@
                     password : { type: 'string', minLength:8 },
                 },
                 additionalProperties: false
+                
             }
         }
 

@@ -13,12 +13,6 @@ import { request } from "node:http";
 
 export default async function routes(server) {
 
-    //area de mildware
-
-
-
-    //usuarios
-
 
     server.get('/users/', { onRequest: verificarToken }, async (request, reply) => {
  
