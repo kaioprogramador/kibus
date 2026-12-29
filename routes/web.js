@@ -15,7 +15,7 @@ export default async function routes(server) {
 
 
     server.get('/users/', { onRequest: verificarToken }, async (request, reply) => {
- 
+
         const consult = await sql`SELECT uuid,name,email,description,password FROM users LIMIT 100`
 
         if (consult.length > 0) {
@@ -31,35 +31,42 @@ export default async function routes(server) {
 
 
     server.post('/users/register', { schema: validate_user_create }, async (request, reply) => {
+
         const { name, email, password } = request.body
-
-
-
-
-        if (!name || !email || !password) {
-            return reply.status(400).send({
-                erro: "preencha todos os dados obrigátorios"
-            })
-        }
 
 
         const salt = Number(process.env.CUSTO_COMPUTACIONAL);
 
         const password_hash = await bcrypt.hash(password, salt);
-        console.log('hash gerado:', password_hash)
 
         try {
 
             const uuid = randomUUID();
 
-            const newuser = await sql`INSERT INTO users (uuid, name, email, password) VALUES (${uuid},${name}, ${email}, ${password_hash})`
+            const {verific_email} = await sql`SELECT email FROM users WHERE email=${email}`
+            if (verific_email) {
+
+
+                  return reply.status(409).send({
+                    message: "email existente",
+
+                })
+
+            } else {
+
+              
+                const newuser = await sql`INSERT INTO users (uuid, name, email, password) VALUES (${uuid},${name}, ${email}, ${password_hash})`
+
+                return reply.status(201).send({
+                    message: "dado criado com sucesso",
+
+                })
 
 
 
-            return reply.status(201).send({
-                message: "dado criado com sucesso",
-                data: newuser
-            })
+            }
+
+
 
         } catch (erro) {
             console.log(erro)
@@ -73,25 +80,26 @@ export default async function routes(server) {
 
         const { email, password } = request.body
 
-        const [user] = await sql`SELECT * FROM users WHERE email = ${email}`
+        const [user] = await sql`SELECT uuid, name, email, password, description FROM users WHERE email = ${email}`
 
         if (!user) {
             return reply.status(401).send({ error: 'usuario  ou senhas invalido' })
         }
 
-        const verific = bcrypt.compare(password, user.password)
+        const verific = await bcrypt.compare(password, user.password)
 
         if (!verific) {
-            return reply.status(401).send({ error: 'usuario  ou ssdsdsenha invalido' })
+            return reply.status(401).send({ error: 'usuario  ou senha invalido' })
         }
 
         const token = await reply.jwtSign(
             {
                 name: user.name,
+                description: user.description
             },
             {
                 sign: {
-                    sub: String(user.id),
+                    sub: String(user.uuid),
                     expiresIn: '1d',
                 },
             }
@@ -100,10 +108,10 @@ export default async function routes(server) {
         return reply.status(200).send({
 
             user: {
-                id: user.id,
+                id: user.uuid,
                 name: user.name,
                 email: user.email,
-                role: user.role
+                description: user.description
             },
             token,
         });
@@ -120,7 +128,7 @@ export default async function routes(server) {
 
 
 
-    server.get('/products/get', { onRequest: verificarToken}, async (request,reply) => {
+    server.get('/products/get', { onRequest: verificarToken }, async (request, reply) => {
 
 
 
