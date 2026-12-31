@@ -30,7 +30,21 @@
             }
         }
 
-        
+        export const validate_user_update = {
+
+            body : {
+                type: 'object',
+                properties: {
+                    name : { type: 'string', minLength:3},
+                    email : { type: 'string', format: 'email' },
+                    description : { type: 'string'},
+                    uiid : { type: 'string', format: 'uuid'},
+                   
+                },
+                additionalProperties: false
+                
+            }
+        }
            
 
 

@@ -4,7 +4,7 @@ import bcrypt from 'bcrypt';
 import { type } from "node:os";
 import { format } from "node:path";
 import { kMaxLength } from "node:buffer";
-import { validate_user_create, validate_user_login, verificarToken } from '../middleware/authorization.js';
+import { validate_user_create, validate_user_login, validate_user_update, verificarToken } from '../middleware/authorization.js';
 
 
 import fastifyJwt from "@fastify/jwt";
@@ -43,18 +43,18 @@ export default async function routes(server) {
 
             const uuid = randomUUID();
 
-            const {verific_email} = await sql`SELECT email FROM users WHERE email=${email}`
+            const { verific_email } = await sql`SELECT email FROM users WHERE email=${email}`
             if (verific_email) {
 
 
-                  return reply.status(409).send({
+                return reply.status(409).send({
                     message: "email existente",
 
                 })
 
             } else {
 
-              
+
                 const newuser = await sql`INSERT INTO users (uuid, name, email, password) VALUES (${uuid},${name}, ${email}, ${password_hash})`
 
                 return reply.status(201).send({
@@ -106,7 +106,6 @@ export default async function routes(server) {
         );
 
         return reply.status(200).send({
-
             user: {
                 id: user.uuid,
                 name: user.name,
@@ -115,19 +114,89 @@ export default async function routes(server) {
             },
             token,
         });
+    });
 
 
+    server.patch('/users/update', { schema: validate_user_update, preHandler: verificarToken }, async (request, reply) => {
+
+
+        const uuid = request.user.sub
+
+        console.log(`o uuid retirado foi ${uuid}`)
+
+        try {
+            const updates = request.body;
+
+            const columns = Object.keys(updates);
+
+            const [user] = await sql`
+                UPDATE users
+                SET ${sql(updates, columns)}
+                WHERE uuid = ${uuid}
+                RETURNING uuid, name, email, description
+            
+            
+            `
+            if (!user) {
+                return reply.status(404).send({
+                    message: 'usuario não encontrado',
+                });
+            }
+
+            return reply.status(200).send({
+                message: 'usuario atualizado com sucesso',
+                user
+            });
+
+
+        } catch (error) {
+            console.log(error);
+            return reply.status(503).send({
+                message: `erro ao salvar registro`,
+                erro: error.message
+            });
+
+
+
+        }
 
 
     });
 
 
-    server.post('/users/dashboard', { onRequest: verificarToken }, async (request, reply) => {
+    server.delete('/users/delete', { preHandler: verificarToken }, async (request, reply) => {
+        const uuid = request.user.sub
+        try {
+            const verific_users = await sql`SELECT uuid FROM users WHERE uuid = ${uuid}`
+            
+            console.log(verific_users)
+            
+            if (!verific_users || verific_users === undefined || verific_users.length == 0) {
+                return reply.status(404).send({
+                    message: `usuario não encontrado`
+                });
+            }
+
+            const users = await sql `DELETE FROM users WHERE uuid = ${uuid}`
+            return reply.status(200).send({
+                message: `usuario deletado com sucesso`
+            });
+
+
+
+
+        } catch (error) {
+
+            console.log(error)
+
+        }
+
 
     });
 
 
 
+    // produtos serão adicionado em breve
     server.get('/products/get', { onRequest: verificarToken }, async (request, reply) => {
 
 
